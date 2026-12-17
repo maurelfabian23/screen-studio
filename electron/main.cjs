@@ -26,8 +26,12 @@ const mouseTracker = new MouseTracker();
 const videoExporter = new VideoExporter();
 
 function getIconPath() {
-  const candidate = path.join(__dirname, '..', 'assets', 'icon.png');
-  return fs.existsSync(candidate) ? candidate : undefined;
+  const icoCandidate = path.join(__dirname, '..', 'assets', 'icon.ico');
+  if (process.platform === 'win32' && fs.existsSync(icoCandidate)) {
+    return icoCandidate;
+  }
+  const pngCandidate = path.join(__dirname, '..', 'assets', 'icon.png');
+  return fs.existsSync(pngCandidate) ? pngCandidate : undefined;
 }
 
 function createWindow() {
