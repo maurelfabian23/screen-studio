@@ -14,6 +14,7 @@ import {
   Timer,
   Volume2,
   VolumeX,
+  ZoomIn,
 } from 'lucide-react';
 import { ClickEvent, CursorSample, RecordingData, SourceItem } from '../types/studio';
 
@@ -36,6 +37,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
   const [useMic, setUseMic] = useState<boolean>(true);
   const [useSystemAudio, setUseSystemAudio] = useState<boolean>(true);
   const [useCountdown, setUseCountdown] = useState<boolean>(true);
+  const [useAutoZoom, setUseAutoZoom] = useState<boolean>(true);
   const [hideSystemCursor, setHideSystemCursor] = useState<boolean>(false);
 
   const [countdown, setCountdown] = useState<number | null>(null);
@@ -44,6 +46,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
   const [elapsedSec, setElapsedSec] = useState<number>(0);
   const [clickCount, setClickCount] = useState<number>(0);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [webcamPreviewEpoch, setWebcamPreviewEpoch] = useState<number>(0);
 
   const webcamPreviewRef = useRef<HTMLVideoElement | null>(null);
   const webcamPreviewStreamRef = useRef<MediaStream | null>(null);
@@ -86,6 +89,9 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
   useEffect(() => {
     let cancelled = false;
     const stopPreview = () => {
+      if (webcamPreviewRef.current) {
+        webcamPreviewRef.current.srcObject = null;
+      }
       if (webcamPreviewStreamRef.current) {
         webcamPreviewStreamRef.current.getTracks().forEach((t) => t.stop());
         webcamPreviewStreamRef.current = null;
@@ -94,7 +100,14 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
 
     if (useWebcam && !isRecording) {
       navigator.mediaDevices
-        .getUserMedia({ video: { width: 1280, height: 720 }, audio: false })
+        .getUserMedia({
+          video: {
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+            frameRate: { ideal: 30, max: 30 },
+          },
+          audio: false,
+        })
         .then((stream) => {
           if (cancelled) {
             stream.getTracks().forEach((t) => t.stop());
@@ -117,7 +130,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
       cancelled = true;
       stopPreview();
     };
-  }, [useWebcam, isRecording]);
+  }, [useWebcam, isRecording, webcamPreviewEpoch]);
 
   useEffect(() => {
     const unsubRec = window.screenStudio.onShortcutToggleRecord(() => {
@@ -219,14 +232,34 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
 
       let webcamStream: MediaStream | null = null;
       if (useWebcam) {
-        try {
-          webcamStream = await navigator.mediaDevices.getUserMedia({
-            video: { width: 1280, height: 720, frameRate: 30 },
-            audio: false,
-          });
+        const existingPreview = webcamPreviewStreamRef.current;
+        const hasLiveTrack =
+          existingPreview &&
+          existingPreview.getVideoTracks().some((t) => t.readyState === 'live');
+
+        if (hasLiveTrack && existingPreview) {
+          // Reuse the already warmed-up preview stream so the camera driver does not
+          // renegotiate or stutter when recording begins.
+          webcamStream = existingPreview;
+          webcamPreviewStreamRef.current = null;
+          if (webcamPreviewRef.current) {
+            webcamPreviewRef.current.srcObject = null;
+          }
           streamsToStop.push(webcamStream);
-        } catch {
-          webcamStream = null;
+        } else {
+          try {
+            webcamStream = await navigator.mediaDevices.getUserMedia({
+              video: {
+                width: { ideal: 1280 },
+                height: { ideal: 720 },
+                frameRate: { ideal: 30, max: 30 },
+              },
+              audio: false,
+            });
+            streamsToStop.push(webcamStream);
+          } catch {
+            webcamStream = null;
+          }
         }
       }
 
@@ -253,11 +286,16 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
 
       let webcamRecorder: MediaRecorder | null = null;
       if (webcamStream) {
+        const webcamMimeCandidates = [
+          'video/webm;codecs=vp8',
+          'video/webm;codecs=vp9',
+          'video/webm',
+        ];
+        const webcamMime =
+          webcamMimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || 'video/webm';
         webcamRecorder = new MediaRecorder(webcamStream, {
-          mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-            ? 'video/webm;codecs=vp9'
-            : 'video/webm',
-          videoBitsPerSecond: 4_000_000,
+          mimeType: webcamMime,
+          videoBitsPerSecond: 2_500_000,
         });
         webcamRecorderRef.current = webcamRecorder;
         webcamRecorder.ondataavailable = (e) => {
@@ -319,8 +357,8 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
 
       // Synchronize wall-clock anchor exactly when MediaRecorder starts
       recStartWallRef.current = Date.now();
-      screenRecorder.start(250);
-      if (webcamRecorder) webcamRecorder.start(250);
+      screenRecorder.start(500);
+      if (webcamRecorder) webcamRecorder.start(500);
 
       isRecordingRef.current = true;
       setIsRecording(true);
@@ -414,6 +452,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
         height: probe.height,
         cursorSamples: cursorSamplesRef.current,
         clicks: clicksRef.current,
+        autoZoomEnabled: useAutoZoom,
       });
     } catch (err: any) {
       isRecordingRef.current = false;
@@ -422,6 +461,9 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
       await window.screenStudio.stopMouseTracker().catch(() => {});
       activeStreamsRef.current.forEach((s) => s.getTracks().forEach((t) => t.stop()));
       activeStreamsRef.current = [];
+      if (useWebcam) {
+        setWebcamPreviewEpoch((n) => n + 1);
+      }
       setStatusMsg(`No se pudo iniciar la grabación: ${err?.message || err}`);
     }
   };
@@ -533,6 +575,17 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
               />
             </div>
 
+            <div className="option-tile">
+              <div className="option-tile-left">
+                <ZoomIn size={16} color={useAutoZoom ? '#22a6f2' : undefined} />
+                <span>Zoom automático</span>
+              </div>
+              <button
+                className={`switch ${useAutoZoom ? 'on' : ''}`}
+                onClick={() => setUseAutoZoom((v) => !v)}
+              />
+            </div>
+
             <div className="option-tile" title="Actívalo solo si deseas usar el cursor vectorial suavizado sin mostrar el puntero nativo de Windows">
               <div className="option-tile-left">
                 <MousePointer size={16} />
@@ -561,7 +614,9 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
                 lineHeight: 1.45,
               }}
             >
-              El rastreo de clics y posición se sincroniza automáticamente con tu pantalla para el Auto-Zoom y las ondas de clic.
+              {useAutoZoom
+                ? 'El rastreo de clics y posición se sincroniza automáticamente con tu pantalla para el Auto-Zoom y las ondas de clic.'
+                : 'El Auto-Zoom está desactivado. El rastreo de posición seguirá activo para las ondas de clic y el cursor personalizado.'}
             </div>
           </div>
         </div>
@@ -652,7 +707,13 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
             </div>
             <div className="rec-timer">{formatClock(elapsedSec)}</div>
             <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-              Clics capturados para Auto-Zoom: <strong>{clickCount}</strong>
+              {useAutoZoom ? (
+                <>
+                  Clics capturados para Auto-Zoom: <strong>{clickCount}</strong>
+                </>
+              ) : (
+                <>Auto-Zoom desactivado</>
+              )}
             </div>
             <div style={{ display: 'flex', gap: 12, marginTop: 4 }}>
               <button className="btn" onClick={togglePause}>

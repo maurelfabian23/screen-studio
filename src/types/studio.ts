@@ -81,6 +81,7 @@ export interface RecordingData {
   height: number;
   cursorSamples: CursorSample[];
   clicks: ClickEvent[];
+  autoZoomEnabled?: boolean;
 }
 
 export interface SourceItem {

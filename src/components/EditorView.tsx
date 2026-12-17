@@ -86,15 +86,18 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
   const [settings, setSettings] = useState<StudioSettings>(() => ({
     ...DEFAULT_SETTINGS,
     showWebcam: Boolean(recording.webcamUrl),
+    autoZoomEnabled: recording.autoZoomEnabled ?? DEFAULT_SETTINGS.autoZoomEnabled,
   }));
 
   const [zoomSegments, setZoomSegments] = useState<ZoomSegment[]>(() =>
-    generateAutoZoom(
-      recording.clicks,
-      recording.duration,
-      DEFAULT_SETTINGS.defaultZoomScale,
-      DEFAULT_SETTINGS.zoomTransitionDuration
-    )
+    recording.autoZoomEnabled === false
+      ? []
+      : generateAutoZoom(
+          recording.clicks,
+          recording.duration,
+          DEFAULT_SETTINGS.defaultZoomScale,
+          DEFAULT_SETTINGS.zoomTransitionDuration
+        )
   );
   const [selectedZoomId, setSelectedZoomId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'bg' | 'zoom' | 'cursor' | 'cam'>('bg');
@@ -342,6 +345,15 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
 
   const updateSetting = <K extends keyof StudioSettings>(key: K, val: StudioSettings[K]) => {
     setSettings((prev) => ({ ...prev, [key]: val }));
+    if (key === 'autoZoomEnabled' && val === true && zoomSegments.length === 0 && recording.clicks.length > 0) {
+      const segs = generateAutoZoom(
+        recording.clicks,
+        recording.duration,
+        settings.defaultZoomScale,
+        settings.zoomTransitionDuration
+      );
+      setZoomSegments(segs);
+    }
   };
 
   const regenerateAutoZoom = () => {
