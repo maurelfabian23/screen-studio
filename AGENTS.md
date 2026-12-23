@@ -17,7 +17,7 @@ screen-studio/
 ├── electron/
 │   ├── main.cjs           # Proceso principal de Electron, IPC, desktopCapturer, ventanas e icono
 │   ├── preload.cjs        # Puente contextBridge seguro (window.screenStudio)
-│   ├── mouseTracker.cjs   # Rastreador global de clics y posición del cursor
+│   ├── mouseTracker.cjs   # Rastreador nativo Win32 a 120 Hz (posición física DPI, forma del cursor y presión/clics)
 │   └── exporter.cjs       # Pipeline de exportación con ffmpeg-static (MP4, WebM, MOV, GIF)
 ├── src/
 │   ├── App.tsx            # Shell principal, barra de título personalizada con logo de 3 puntos
@@ -55,9 +55,10 @@ screen-studio/
 - Al iniciar grabación en `RecorderView.tsx`, **reutilizar** el `MediaStream` activo de vista previa (`webcamPreviewStreamRef.current`) en lugar de llamar a `getUserMedia` por segunda vez.
 - Codificar la webcam con `video/webm;codecs=vp8` (~`2.5 Mbps`) para evitar doble codificación VP9 por software al arrancar.
 
-### Auto-Zoom y editor
-- `RecorderView.tsx` permite activar o desactivar el **Zoom automático** antes de grabar y pasa `autoZoomEnabled` dentro de `RecordingData`.
-- El rastreo de cursor/clics sigue activo incluso con Auto-Zoom desactivado para que funcionen las ondas de clic, el cursor personalizado y la activación posterior en `EditorView.tsx`.
+### Auto-Zoom, cursor cinematográfico y editor
+- `RecorderView.tsx` permite activar o desactivar el **Zoom automático** antes de grabar y pasa `autoZoomEnabled` y `systemCursorHidden` dentro de `RecordingData`.
+- `mouseTracker.cjs` ejecuta un trabajador nativo Win32 precalentado en segundo plano (`mouseTracker.warmup()` al iniciar la app) que muestrea a **120 Hz** en píxeles físicos (Per-Monitor DPI-Aware v2, con soporte de `HWND` para captura de ventanas), detecta la forma real del cursor del sistema (`GetCursorInfo`: flecha, mano con dedo índice `IDC_HAND`, texto `IDC_IBEAM`, redimensionar, cruz, mover, prohibido) y el estado físico de botón presionado/suelto (`pressed`).
+- El rastreo de cursor/clics sigue activo incluso con Auto-Zoom desactivado para que funcionen las ondas de clic, el cursor cinematográfico (con suavizado adaptativo por velocidad y animación física de clic/presión) y la activación posterior en `EditorView.tsx`.
 
 ## 4. Comandos clave
 
@@ -77,6 +78,7 @@ Usa estas skills según la tarea:
 
 ## 6. Historial reciente de versiones
 
+- **v1.0.3**: Cursor cinematográfico de alta precisión a 120 Hz (rastreador nativo Win32 Per-Monitor DPI-Aware v2 con soporte de ventanas, detección automática de la forma del cursor del sistema incluyendo mano con dedo índice al pasar sobre botones/enlaces, texto I-beam y redimensionado, suavizado adaptativo por velocidad y animación física de clic/presión sostenida).
 - **v1.0.2**: Restauración del icono oficial de 3 puntos incrustado en `Screen Studio.exe` (`signExecutable: false` + `icon.ico` nativo en Windows), incorporación de `AGENTS.md` y skills del proyecto.
 - **v1.0.1**: Interruptor de Zoom automático en *Configuración de captura* y corrección de tirones de la cámara al iniciar grabación (reutilización del stream de vista previa + codec VP8).
 - **v1.0.0**: Lanzamiento inicial de Screen Studio para Windows x64.

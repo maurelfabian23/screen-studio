@@ -153,37 +153,68 @@ app.whenReady().then(() => {
     stopSampling();
     activeTrackerBounds = (config && config.bounds) || screen.getPrimaryDisplay().bounds;
 
-    await mouseTracker.start(
+    // Extract native HWND when capturing a specific window ("window:<hwnd>:0")
+    let hwnd = 0;
+    if (config && typeof config.sourceId === 'string' && config.sourceId.startsWith('window:')) {
+      const parsed = parseInt(config.sourceId.split(':')[1], 10);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        hwnd = parsed;
+      }
+    }
+
+    // Resolve exact physical pixel bounds for the captured display (handles mixed/high DPI accurately)
+    let physBounds;
+    try {
+      if (typeof screen.dipToScreenRect === 'function') {
+        physBounds = screen.dipToScreenRect(null, activeTrackerBounds);
+      }
+    } catch {}
+    if (!physBounds || physBounds.width <= 0 || physBounds.height <= 0) {
+      const matched = screen.getDisplayMatching(activeTrackerBounds) || screen.getPrimaryDisplay();
+      const sf = matched.scaleFactor || 1;
+      physBounds = {
+        x: Math.round(activeTrackerBounds.x * sf),
+        y: Math.round(activeTrackerBounds.y * sf),
+        width: Math.round(activeTrackerBounds.width * sf),
+        height: Math.round(activeTrackerBounds.height * sf),
+      };
+    }
+
+    const trackerRes = await mouseTracker.start(
+      {
+        left: physBounds.x,
+        top: physBounds.y,
+        width: physBounds.width,
+        height: physBounds.height,
+        hwnd,
+      },
       (ev) => {
         if (!mainWindow || mainWindow.isDestroyed()) return;
-        const norm = getNormalizedDipCursor(activeTrackerBounds);
-        mainWindow.webContents.send('tracker:event', {
-          wallTime: ev.wallTime || Date.now(),
-          t: 0,
-          x: norm.x,
-          y: norm.y,
-          btn: ev.btn || 1,
-          click: true,
-        });
+        mainWindow.webContents.send('tracker:event', ev);
       },
       (errMsg) => {
         console.warn('MouseTracker stderr:', errMsg);
       }
     );
 
-    // 60 Hz DPI-accurate cursor sampler using Electron's native DIP point
-    cursorSampleTimer = setInterval(() => {
-      if (!mainWindow || mainWindow.isDestroyed()) return;
-      const norm = getNormalizedDipCursor(activeTrackerBounds);
-      mainWindow.webContents.send('tracker:event', {
-        wallTime: Date.now(),
-        t: 0,
-        x: norm.x,
-        y: norm.y,
-        btn: 0,
-        click: false,
-      });
-    }, 16);
+    // Fallback DIP sampler only if the native 120 Hz Win32 tracker could not initialize
+    if (!trackerRes || !trackerRes.ready) {
+      cursorSampleTimer = setInterval(() => {
+        if (!mainWindow || mainWindow.isDestroyed()) return;
+        const norm = getNormalizedDipCursor(activeTrackerBounds);
+        mainWindow.webContents.send('tracker:event', {
+          wallTime: Date.now(),
+          t: 0,
+          x: norm.x,
+          y: norm.y,
+          shape: 'arrow',
+          pressed: 0,
+          btn: 0,
+          click: false,
+          visible: true,
+        });
+      }, 16);
+    }
 
     return { ok: true, startedAt: Date.now() };
   });
@@ -291,6 +322,8 @@ app.whenReady().then(() => {
   });
 
   createWindow();
+  // Pre-warm the 120 Hz native Win32 cursor tracker in the background so recording starts instantly
+  mouseTracker.warmup();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
@@ -302,6 +335,7 @@ app.whenReady().then(() => {
 app.on('will-quit', () => {
   globalShortcut.unregisterAll();
   stopSampling();
+  mouseTracker.dispose();
   videoExporter.cancelExport();
 });
 

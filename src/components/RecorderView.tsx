@@ -311,7 +311,10 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
       setIsPaused(false);
 
       // Start & await tracker readiness BEFORE starting MediaRecorder so zero frames are missed
-      await window.screenStudio.startMouseTracker({ bounds: selected.bounds });
+      await window.screenStudio.startMouseTracker({
+        sourceId: selected.id,
+        bounds: selected.bounds,
+      });
 
       const unsubMouse = window.screenStudio.onMouseEvent((ev) => {
         if (isPausedRef.current || recStartWallRef.current === 0) return;
@@ -326,6 +329,9 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
           y: ev.y,
           btn: ev.btn,
           click: ev.click,
+          shape: ev.shape || 'arrow',
+          pressed: ev.pressed || 0,
+          visible: ev.visible !== false,
         });
         if (ev.click) {
           clicksRef.current.push({
@@ -355,8 +361,22 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
         }
       };
 
-      // Synchronize wall-clock anchor exactly when MediaRecorder starts
+      // Synchronize wall-clock anchor exactly when MediaRecorder begins capturing frames
       recStartWallRef.current = Date.now();
+      screenRecorder.onstart = () => {
+        const now = Date.now();
+        const driftMs = now - recStartWallRef.current;
+        if (recStartWallRef.current > 0 && driftMs > 0 && driftMs < 1000) {
+          recStartWallRef.current = now;
+          const driftSec = driftMs / 1000;
+          for (const s of cursorSamplesRef.current) {
+            s.t = Math.max(0, s.t - driftSec);
+          }
+          for (const c of clicksRef.current) {
+            c.t = Math.max(0, c.t - driftSec);
+          }
+        }
+      };
       screenRecorder.start(500);
       if (webcamRecorder) webcamRecorder.start(500);
 
@@ -453,6 +473,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
         cursorSamples: cursorSamplesRef.current,
         clicks: clicksRef.current,
         autoZoomEnabled: useAutoZoom,
+        systemCursorHidden: hideSystemCursor,
       });
     } catch (err: any) {
       isRecordingRef.current = false;

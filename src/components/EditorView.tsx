@@ -87,6 +87,7 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
     ...DEFAULT_SETTINGS,
     showWebcam: Boolean(recording.webcamUrl),
     autoZoomEnabled: recording.autoZoomEnabled ?? DEFAULT_SETTINGS.autoZoomEnabled,
+    cursorMode: recording.systemCursorHidden ? 'custom-smooth' : DEFAULT_SETTINGS.cursorMode,
   }));
 
   const [zoomSegments, setZoomSegments] = useState<ZoomSegment[]>(() =>
@@ -581,7 +582,7 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                   >
                     <strong style={{ fontSize: 12 }}>Cursor cinematográfico</strong>
                     <span style={{ fontSize: 11, color: 'var(--text-secondary)', lineHeight: 1.35 }}>
-                      Renderiza puntero vectorial suavizado y escalable. Ideal si ocultaste el cursor nativo al grabar.
+                      Puntero vectorial de alta precisión que replica la forma del sistema (flecha, dedo/mano, texto) y se acciona al hacer clic.
                     </span>
                   </button>
                 </>

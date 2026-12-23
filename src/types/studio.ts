@@ -1,3 +1,15 @@
+export type CursorShape =
+  | 'arrow'
+  | 'pointer'
+  | 'ibeam'
+  | 'crosshair'
+  | 'resize-ew'
+  | 'resize-ns'
+  | 'resize-nwse'
+  | 'resize-nesw'
+  | 'move'
+  | 'not-allowed';
+
 export interface CursorSample {
   wallTime?: number;
   t: number; // seconds
@@ -5,6 +17,9 @@ export interface CursorSample {
   y: number; // normalized [0..1]
   btn?: number;
   click?: boolean;
+  shape?: CursorShape;
+  pressed?: number; // bitmask: 0 none, 1 left, 2 right, 3 both
+  visible?: boolean;
 }
 
 export interface ClickEvent {
@@ -82,6 +97,7 @@ export interface RecordingData {
   cursorSamples: CursorSample[];
   clicks: ClickEvent[];
   autoZoomEnabled?: boolean;
+  systemCursorHidden?: boolean;
 }
 
 export interface SourceItem {
@@ -112,7 +128,10 @@ export interface ExportConfig {
 export interface ScreenStudioAPI {
   listSources: () => Promise<SourceItem[]>;
   selectSource: (config: { sourceId: string; includeSystemAudio: boolean }) => Promise<{ ok: boolean }>;
-  startMouseTracker: (config: { bounds: { x: number; y: number; width: number; height: number } }) => Promise<{ ok: boolean; startedAt: number }>;
+  startMouseTracker: (config: {
+    sourceId?: string;
+    bounds: { x: number; y: number; width: number; height: number };
+  }) => Promise<{ ok: boolean; startedAt: number }>;
   stopMouseTracker: () => Promise<{ ok: boolean }>;
   onMouseEvent: (cb: (ev: CursorSample) => void) => () => void;
   saveTempRecording: (payload: {

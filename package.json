@@ -1,7 +1,7 @@
 {
   "name": "screen-studio",
   "productName": "Screen Studio",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Grabador y editor de pantalla cinematográfico con auto-zoom inteligente, suavizado de cursor y exportación 4K a 60fps.",
   "main": "electron/main.cjs",
   "scripts": {
