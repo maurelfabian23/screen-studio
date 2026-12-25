@@ -10,9 +10,9 @@ import {
   Pause,
   Play,
   Plus,
+  RefreshCw,
   RotateCcw,
   RotateCw,
-  Sparkles,
   Trash2,
   Unlock,
   Upload,
@@ -458,20 +458,44 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
       <div className="editor-workspace">
         {/* LEFT COLUMN: Vertical Rail + Library Drawer */}
         <div className="left-panel">
-          <div className="left-rail">
-            <button className={`rail-btn ${activeTab === 'bg' ? 'active' : ''}`} onClick={() => setActiveTab('bg')}>
+          <div className="left-rail" role="tablist" aria-label="Herramientas de edición">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'bg'}
+              className={`rail-btn ${activeTab === 'bg' ? 'active' : ''}`}
+              onClick={() => setActiveTab('bg')}
+            >
               <ImageIcon size={17} />
               <span>Fondo</span>
             </button>
-            <button className={`rail-btn ${activeTab === 'zoom' ? 'active' : ''}`} onClick={() => setActiveTab('zoom')}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'zoom'}
+              className={`rail-btn ${activeTab === 'zoom' ? 'active' : ''}`}
+              onClick={() => setActiveTab('zoom')}
+            >
               <ZoomIn size={17} />
               <span>Zoom</span>
             </button>
-            <button className={`rail-btn ${activeTab === 'cursor' ? 'active' : ''}`} onClick={() => setActiveTab('cursor')}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'cursor'}
+              className={`rail-btn ${activeTab === 'cursor' ? 'active' : ''}`}
+              onClick={() => setActiveTab('cursor')}
+            >
               <MousePointer size={17} />
               <span>Cursor</span>
             </button>
-            <button className={`rail-btn ${activeTab === 'cam' ? 'active' : ''}`} onClick={() => setActiveTab('cam')}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'cam'}
+              className={`rail-btn ${activeTab === 'cam' ? 'active' : ''}`}
+              onClick={() => setActiveTab('cam')}
+            >
               <Camera size={17} />
               <span>Cámara</span>
             </button>
@@ -504,30 +528,33 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                   <div className="bg-grid">
                     {filteredBackgrounds.map((bg) => (
                       <button
+                        type="button"
                         key={bg.id}
                         className={`bg-swatch ${settings.backgroundId === bg.id ? 'active' : ''}`}
                         style={{ background: bg.previewCss }}
                         title={bg.name}
+                        aria-label={`Fondo ${bg.name}`}
+                        aria-pressed={settings.backgroundId === bg.id}
                         onClick={() => updateSetting('backgroundId', bg.id)}
                       />
                     ))}
                   </div>
 
-                  <label className="btn btn-sm">
+                  <label className="btn btn-sm btn-file-label">
                     <Upload size={13} />
                     Subir imagen de fondo
-                    <input type="file" accept="image/*" onChange={handleCustomBgUpload} style={{ display: 'none' }} />
+                    <input type="file" accept="image/*" onChange={handleCustomBgUpload} className="sr-only" />
                   </label>
                 </>
               )}
 
               {activeTab === 'zoom' && (
                 <>
-                  <button className="btn btn-sm" onClick={regenerateAutoZoom}>
-                    <Sparkles size={13} color="#22a6f2" />
+                  <button type="button" className="btn btn-sm" onClick={regenerateAutoZoom}>
+                    <RefreshCw size={13} color="#22a6f2" />
                     Regenerar Auto-Zoom ({recording.clicks.length})
                   </button>
-                  <button className="btn btn-sm" onClick={addManualZoom}>
+                  <button type="button" className="btn btn-sm" onClick={addManualZoom}>
                     <Plus size={13} />
                     Añadir Zoom en playhead
                   </button>
@@ -599,6 +626,10 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                       <div className="switch-row">
                         <span>Mostrar cámara</span>
                         <button
+                          type="button"
+                          role="switch"
+                          aria-checked={settings.showWebcam}
+                          aria-label="Mostrar cámara"
                           className={`switch ${settings.showWebcam ? 'on' : ''}`}
                           onClick={() => updateSetting('showWebcam', !settings.showWebcam)}
                         />
@@ -647,19 +678,28 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
           {/* Right Vertical Volume Pill */}
           <div className="preview-volume-pill">
             <button
+              type="button"
               className="icon-btn"
+              disabled={audioLocked || !recording.hasAudio}
               onClick={() => updateSetting('muteAudio', !settings.muteAudio)}
               title={settings.muteAudio ? 'Activar audio' : 'Silenciar'}
+              aria-label={settings.muteAudio ? 'Activar audio' : 'Silenciar audio'}
             >
-              {settings.muteAudio || settings.volume === 0 ? <VolumeX size={15} /> : <Volume2 size={15} />}
+              {settings.muteAudio || settings.volume === 0 || !recording.hasAudio ? (
+                <VolumeX size={15} />
+              ) : (
+                <Volume2 size={15} />
+              )}
             </button>
             <input
               type="range"
               className="volume-slider-vertical"
+              aria-label="Volumen de reproducción"
+              disabled={audioLocked || !recording.hasAudio}
               min={0}
               max={1}
               step={0.05}
-              value={settings.muteAudio ? 0 : settings.volume}
+              value={settings.muteAudio || !recording.hasAudio ? 0 : settings.volume}
               onChange={(e) => {
                 const v = Number(e.target.value);
                 updateSetting('volume', v);
@@ -670,10 +710,12 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
 
           {/* Bottom Overlaid Preview HUD Bar */}
           <div className="preview-hud-bar">
-            <div className="aspect-pills">
+            <div className="aspect-pills" role="group" aria-label="Relación de aspecto">
               {(['16:9', '4:3', '1:1', '9:16'] as AspectRatioOption[]).map((ar) => (
                 <button
+                  type="button"
                   key={ar}
+                  aria-pressed={settings.aspectRatio === ar}
                   className={`aspect-pill ${settings.aspectRatio === ar ? 'active' : ''}`}
                   onClick={() => updateSetting('aspectRatio', ar)}
                 >
@@ -683,21 +725,37 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
             </div>
 
             <div className="hud-transport">
-              <button className="icon-btn" onClick={() => seekTo(currentTime - 5)} title="-5s">
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => seekTo(currentTime - 5)}
+                title="Retroceder 5 segundos"
+                aria-label="Retroceder 5 segundos"
+              >
                 <RotateCcw size={14} />
               </button>
               <button
+                type="button"
                 className="btn-white-pill"
                 style={{ width: 30, height: 30, padding: 0 }}
                 onClick={togglePlayPause}
+                title={isPlaying ? 'Pausar' : 'Reproducir'}
+                aria-label={isPlaying ? 'Pausar reproducción' : 'Reproducir'}
               >
                 {isPlaying ? <Pause size={13} /> : <Play size={13} />}
               </button>
-              <button className="icon-btn" onClick={() => seekTo(currentTime + 5)} title="+5s">
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => seekTo(currentTime + 5)}
+                title="Avanzar 5 segundos"
+                aria-label="Avanzar 5 segundos"
+              >
                 <RotateCw size={14} />
               </button>
               <input
                 type="range"
+                aria-label="Posición de reproducción"
                 min={0}
                 max={recording.duration}
                 step={0.05}
@@ -715,7 +773,7 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
         {/* RIGHT COLUMN: Contextual Settings Panel */}
         <div className="right-panel">
           <div className="drawer-header">
-            <span>Ajustes · {tabTitles[activeTab]}</span>
+            <span>Ajustes de {tabTitles[activeTab]}</span>
           </div>
           <div className="settings-body">
             {activeTab === 'bg' && (
@@ -727,6 +785,7 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                   </div>
                   <input
                     type="range"
+                    aria-label="Margen del marco"
                     min={0}
                     max={180}
                     value={settings.padding}
@@ -741,6 +800,7 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                   </div>
                   <input
                     type="range"
+                    aria-label="Bordes redondeados"
                     min={0}
                     max={48}
                     value={settings.borderRadius}
@@ -755,6 +815,7 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                   </div>
                   <input
                     type="range"
+                    aria-label="Sombra del marco"
                     min={0}
                     max={1}
                     step={0.05}
@@ -766,6 +827,10 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                 <div className="switch-row">
                   <span>Borde de cristal macOS</span>
                   <button
+                    type="button"
+                    role="switch"
+                    aria-checked={settings.frameBorder}
+                    aria-label="Borde de cristal macOS"
                     className={`switch ${settings.frameBorder ? 'on' : ''}`}
                     onClick={() => updateSetting('frameBorder', !settings.frameBorder)}
                   />
@@ -778,6 +843,10 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                 <div className="switch-row">
                   <span>Auto-Zoom inteligente</span>
                   <button
+                    type="button"
+                    role="switch"
+                    aria-checked={settings.autoZoomEnabled}
+                    aria-label="Auto-Zoom inteligente"
                     className={`switch ${settings.autoZoomEnabled ? 'on' : ''}`}
                     onClick={() => updateSetting('autoZoomEnabled', !settings.autoZoomEnabled)}
                   />
@@ -790,6 +859,7 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                   </div>
                   <input
                     type="range"
+                    aria-label="Zoom por defecto"
                     min={1.2}
                     max={3.5}
                     step={0.1}
@@ -842,7 +912,13 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <strong style={{ fontSize: 12 }}>Zoom seleccionado</strong>
-                      <button className="btn btn-danger btn-sm" onClick={deleteSelectedZoom}>
+                      <button
+                        type="button"
+                        className="btn btn-danger btn-sm"
+                        aria-label="Eliminar zona de zoom seleccionada"
+                        title="Eliminar zona de zoom"
+                        onClick={deleteSelectedZoom}
+                      >
                         <Trash2 size={13} />
                       </button>
                     </div>
@@ -854,6 +930,7 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                       </div>
                       <input
                         type="range"
+                        aria-label="Nivel de zoom seleccionado"
                         min={1.2}
                         max={3.5}
                         step={0.1}
@@ -866,11 +943,12 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                       <div className="control-row">
                         <span>Objetivo X / Y</span>
                         <span className="value-pill">
-                          {Math.round(selectedZoom.targetX * 100)}% · {Math.round(selectedZoom.targetY * 100)}%
+                          {Math.round(selectedZoom.targetX * 100)}%, {Math.round(selectedZoom.targetY * 100)}%
                         </span>
                       </div>
                       <input
                         type="range"
+                        aria-label="Objetivo horizontal X del zoom"
                         min={0.05}
                         max={0.95}
                         step={0.02}
@@ -879,6 +957,7 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                       />
                       <input
                         type="range"
+                        aria-label="Objetivo vertical Y del zoom"
                         min={0.05}
                         max={0.95}
                         step={0.02}
@@ -896,6 +975,10 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                 <div className="switch-row">
                   <span>Resaltado de clics (Ondas)</span>
                   <button
+                    type="button"
+                    role="switch"
+                    aria-checked={settings.clickHighlight}
+                    aria-label="Resaltado de clics con ondas"
                     className={`switch ${settings.clickHighlight ? 'on' : ''}`}
                     onClick={() => updateSetting('clickHighlight', !settings.clickHighlight)}
                   />
@@ -907,6 +990,7 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <input
                         type="color"
+                        aria-label="Color de onda de clic"
                         value={settings.clickHighlightColor}
                         onChange={(e) => updateSetting('clickHighlightColor', e.target.value)}
                         style={{
@@ -932,6 +1016,7 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                       </div>
                       <input
                         type="range"
+                        aria-label="Suavizado de trayectoria"
                         min={0}
                         max={1}
                         step={0.05}
@@ -947,6 +1032,7 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                       </div>
                       <input
                         type="range"
+                        aria-label="Tamaño del puntero"
                         min={0.6}
                         max={2.8}
                         step={0.05}
@@ -961,18 +1047,21 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                       </div>
                       <div className="segmented">
                         <button
+                          type="button"
                           className={settings.cursorStyle === 'macos' ? 'active' : ''}
                           onClick={() => updateSetting('cursorStyle', 'macos')}
                         >
                           macOS
                         </button>
                         <button
+                          type="button"
                           className={settings.cursorStyle === 'modern' ? 'active' : ''}
                           onClick={() => updateSetting('cursorStyle', 'modern')}
                         >
                           Moderno
                         </button>
                         <button
+                          type="button"
                           className={settings.cursorStyle === 'circle' ? 'active' : ''}
                           onClick={() => updateSetting('cursorStyle', 'circle')}
                         >
@@ -984,6 +1073,10 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                     <div className="switch-row">
                       <span>Ocultar si está inactivo</span>
                       <button
+                        type="button"
+                        role="switch"
+                        aria-checked={settings.hideIdleCursor}
+                        aria-label="Ocultar cursor si está inactivo"
                         className={`switch ${settings.hideIdleCursor ? 'on' : ''}`}
                         onClick={() => updateSetting('hideIdleCursor', !settings.hideIdleCursor)}
                       />
@@ -997,6 +1090,7 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                         </div>
                         <input
                           type="range"
+                          aria-label="Espera de inactividad del cursor"
                           min={0.8}
                           max={6.0}
                           step={0.2}
@@ -1018,12 +1112,14 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                   </div>
                   <div className="segmented">
                     <button
+                      type="button"
                       className={settings.webcamShape === 'circle' ? 'active' : ''}
                       onClick={() => updateSetting('webcamShape', 'circle')}
                     >
                       Círculo
                     </button>
                     <button
+                      type="button"
                       className={settings.webcamShape === 'rounded' ? 'active' : ''}
                       onClick={() => updateSetting('webcamShape', 'rounded')}
                     >
@@ -1039,6 +1135,7 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                   </div>
                   <input
                     type="range"
+                    aria-label="Tamaño de la cámara web"
                     min={0.1}
                     max={0.32}
                     step={0.01}
@@ -1050,6 +1147,10 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                 <div className="switch-row">
                   <span>Efecto espejo</span>
                   <button
+                    type="button"
+                    role="switch"
+                    aria-checked={settings.webcamMirror}
+                    aria-label="Efecto espejo en cámara web"
                     className={`switch ${settings.webcamMirror ? 'on' : ''}`}
                     onClick={() => updateSetting('webcamMirror', !settings.webcamMirror)}
                   />
@@ -1058,6 +1159,10 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                 <div className="switch-row">
                   <span>Reducir al hacer zoom</span>
                   <button
+                    type="button"
+                    role="switch"
+                    aria-checked={settings.webcamScaleDownOnZoom}
+                    aria-label="Reducir cámara web al hacer zoom"
                     className={`switch ${settings.webcamScaleDownOnZoom ? 'on' : ''}`}
                     onClick={() => updateSetting('webcamScaleDownOnZoom', !settings.webcamScaleDownOnZoom)}
                   />
@@ -1138,10 +1243,13 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
           <div className="timeline-headers">
             <div className="ruler-corner">Línea de tiempo</div>
             <div className="track-header-row">
-              <span>VIDEO</span>
+              <span>Video</span>
               <div style={{ display: 'flex', gap: 2 }}>
                 <button
+                  type="button"
                   className="icon-btn"
+                  aria-pressed={videoLocked}
+                  aria-label={videoLocked ? 'Desbloquear recorte de video' : 'Bloquear recorte de video'}
                   onClick={() => setVideoLocked((v) => !v)}
                   title={videoLocked ? 'Desbloquear recorte' : 'Bloquear recorte'}
                 >
@@ -1150,32 +1258,53 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
               </div>
             </div>
             <div className="track-header-row">
-              <span>AUDIO</span>
+              <span>Audio</span>
               <div style={{ display: 'flex', gap: 2 }}>
                 <button
+                  type="button"
                   className="icon-btn"
+                  disabled={audioLocked || !recording.hasAudio}
+                  aria-pressed={settings.muteAudio}
+                  aria-label={settings.muteAudio ? 'Activar audio' : 'Silenciar audio'}
                   onClick={() => updateSetting('muteAudio', !settings.muteAudio)}
                   title={settings.muteAudio ? 'Activar audio' : 'Silenciar audio'}
                 >
-                  {settings.muteAudio ? <EyeOff size={12} color="#ef4444" /> : <Eye size={12} />}
+                  {settings.muteAudio || !recording.hasAudio ? (
+                    <EyeOff size={12} color="#ef4444" />
+                  ) : (
+                    <Eye size={12} />
+                  )}
                 </button>
-                <button className="icon-btn" onClick={() => setAudioLocked((v) => !v)}>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-pressed={audioLocked}
+                  aria-label={audioLocked ? 'Desbloquear pista de audio' : 'Bloquear pista de audio'}
+                  title={audioLocked ? 'Desbloquear pista Audio' : 'Bloquear pista Audio'}
+                  onClick={() => setAudioLocked((v) => !v)}
+                >
                   {audioLocked ? <Lock size={12} color="#ff6b2b" /> : <Unlock size={12} />}
                 </button>
               </div>
             </div>
             <div className="track-header-row">
-              <span>ZOOM</span>
+              <span>Zoom</span>
               <div style={{ display: 'flex', gap: 2 }}>
                 <button
+                  type="button"
                   className="icon-btn"
+                  aria-pressed={settings.autoZoomEnabled}
+                  aria-label={settings.autoZoomEnabled ? 'Desactivar zoom en vista previa' : 'Activar zoom en vista previa'}
                   onClick={() => updateSetting('autoZoomEnabled', !settings.autoZoomEnabled)}
                   title={settings.autoZoomEnabled ? 'Ocultar zoom' : 'Mostrar zoom'}
                 >
                   {settings.autoZoomEnabled ? <Eye size={12} color="#22a6f2" /> : <EyeOff size={12} />}
                 </button>
                 <button
+                  type="button"
                   className="icon-btn"
+                  aria-pressed={zoomLocked}
+                  aria-label={zoomLocked ? 'Desbloquear pista de zoom' : 'Bloquear pista de zoom'}
                   onClick={() => setZoomLocked((v) => !v)}
                   title={zoomLocked ? 'Desbloquear pista Zoom' : 'Bloquear pista Zoom'}
                 >
@@ -1216,24 +1345,29 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
                   width: `${((trimEnd - trimStart) / Math.max(0.01, recording.duration)) * 100}%`,
                 }}
               >
-                {recording.title}.webm · {recording.width}×{recording.height}
+                {recording.title}.webm ({recording.width}×{recording.height})
               </div>
             </div>
 
             {/* AUDIO & CLICKS Lane (Cyan waveform + Click dots) */}
             <div className="lane-row">
-              <div
-                className="audio-clip-bar"
-                style={{
-                  left: `${(trimStart / Math.max(0.01, recording.duration)) * 100}%`,
-                  width: `${((trimEnd - trimStart) / Math.max(0.01, recording.duration)) * 100}%`,
-                  opacity: settings.muteAudio ? 0.25 : 1,
-                }}
-              >
-                {waveformBars.map((h, idx) => (
-                  <span key={idx} className="wave-bar" style={{ height: `${h}%` }} />
-                ))}
-              </div>
+              {recording.hasAudio ? (
+                <div
+                  className="audio-clip-bar"
+                  aria-label="Pista de audio"
+                  style={{
+                    left: `${(trimStart / Math.max(0.01, recording.duration)) * 100}%`,
+                    width: `${((trimEnd - trimStart) / Math.max(0.01, recording.duration)) * 100}%`,
+                    opacity: settings.muteAudio ? 0.25 : 1,
+                  }}
+                >
+                  {waveformBars.map((h, idx) => (
+                    <span key={idx} className="wave-bar" style={{ height: `${h}%` }} />
+                  ))}
+                </div>
+              ) : (
+                <div className="no-audio-track-label">Sin pista de audio</div>
+              )}
               {recording.clicks.map((c) => (
                 <div
                   key={c.id}
@@ -1246,14 +1380,30 @@ export const EditorView: React.FC<EditorViewProps> = ({ recording, exportTrigger
 
             {/* ZOOM Lane (Sky-blue draggable/resizable blocks) */}
             <div className="lane-row" style={{ opacity: settings.autoZoomEnabled ? 1 : 0.35 }}>
-              {zoomSegments.map((z) => {
+              {zoomSegments.map((z, idx) => {
                 const leftPct = (z.startTime / Math.max(0.01, recording.duration)) * 100;
                 const widthPct = ((z.endTime - z.startTime) / Math.max(0.01, recording.duration)) * 100;
                 return (
                   <div
                     key={z.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Zoom ${idx + 1}, ${z.scale.toFixed(1)}x, de ${formatTime(z.startTime)} a ${formatTime(z.endTime)}`}
+                    aria-pressed={selectedZoomId === z.id}
                     className={`zoom-block ${selectedZoomId === z.id ? 'selected' : ''}`}
                     style={{ left: `${leftPct}%`, width: `${Math.max(2, widthPct)}%` }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedZoomId(z.id);
+                        setActiveTab('zoom');
+                        seekTo(z.startTime + 0.2);
+                      } else if ((e.key === 'Delete' || e.key === 'Backspace') && !zoomLocked) {
+                        e.preventDefault();
+                        setZoomSegments((prev) => prev.filter((item) => item.id !== z.id));
+                        if (selectedZoomId === z.id) setSelectedZoomId(null);
+                      }
+                    }}
                     onMouseDown={(e) => {
                       e.stopPropagation();
                       setSelectedZoomId(z.id);

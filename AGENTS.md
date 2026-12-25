@@ -78,6 +78,7 @@ Usa estas skills según la tarea:
 
 ## 6. Historial reciente de versiones
 
+- **v1.0.4**: Pulido integral de interfaz y accesibilidad (`unslop-anything`): foco visible por teclado (`:focus-visible`), roles ARIA y tamaño mínimo en interruptores, confirmación en línea al descartar grabación, bloqueo real de pista de audio y estado honesto sin audio, estados de carga/vacío en captura, soporte de `prefers-reduced-motion` y barra de progreso acelerada por GPU (`transform: scaleX`).
 - **v1.0.3**: Cursor cinematográfico de alta precisión a 120 Hz (rastreador nativo Win32 Per-Monitor DPI-Aware v2 con soporte de ventanas, detección automática de la forma del cursor del sistema incluyendo mano con dedo índice al pasar sobre botones/enlaces, texto I-beam y redimensionado, suavizado adaptativo por velocidad y animación física de clic/presión sostenida).
 - **v1.0.2**: Restauración del icono oficial de 3 puntos incrustado en `Screen Studio.exe` (`signExecutable: false` + `icon.ico` nativo en Windows), incorporación de `AGENTS.md` y skills del proyecto.
 - **v1.0.1**: Interruptor de Zoom automático en *Configuración de captura* y corrección de tirones de la cámara al iniciar grabación (reutilización del stream de vista previa + codec VP8).

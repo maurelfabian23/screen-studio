@@ -14,6 +14,7 @@ import {
   Timer,
   Volume2,
   VolumeX,
+  X,
   ZoomIn,
 } from 'lucide-react';
 import { ClickEvent, CursorSample, RecordingData, SourceItem } from '../types/studio';
@@ -525,17 +526,16 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
   return (
     <div className="recorder-shell">
       {statusMsg && (
-        <div
-          style={{
-            padding: '10px 14px',
-            borderRadius: 12,
-            background: 'rgba(239,68,68,0.14)',
-            border: '1px solid rgba(239,68,68,0.35)',
-            color: '#fecaca',
-            fontSize: 12.5,
-          }}
-        >
-          {statusMsg}
+        <div className="status-banner" role="alert">
+          <span>{statusMsg}</span>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Cerrar aviso"
+            onClick={() => setStatusMsg(null)}
+          >
+            <X size={14} />
+          </button>
         </div>
       )}
 
@@ -558,6 +558,10 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
                 <span>Cámara web</span>
               </div>
               <button
+                type="button"
+                role="switch"
+                aria-checked={useWebcam}
+                aria-label="Cámara web"
                 className={`switch ${useWebcam ? 'on' : ''}`}
                 onClick={() => setUseWebcam((v) => !v)}
               />
@@ -569,6 +573,10 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
                 <span>Micrófono</span>
               </div>
               <button
+                type="button"
+                role="switch"
+                aria-checked={useMic}
+                aria-label="Micrófono"
                 className={`switch ${useMic ? 'on' : ''}`}
                 onClick={() => setUseMic((v) => !v)}
               />
@@ -580,6 +588,10 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
                 <span>Audio del sistema</span>
               </div>
               <button
+                type="button"
+                role="switch"
+                aria-checked={useSystemAudio}
+                aria-label="Audio del sistema"
                 className={`switch ${useSystemAudio ? 'on' : ''}`}
                 onClick={() => setUseSystemAudio((v) => !v)}
               />
@@ -591,6 +603,10 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
                 <span>Cuenta regresiva (3s)</span>
               </div>
               <button
+                type="button"
+                role="switch"
+                aria-checked={useCountdown}
+                aria-label="Cuenta regresiva de 3 segundos"
                 className={`switch ${useCountdown ? 'on' : ''}`}
                 onClick={() => setUseCountdown((v) => !v)}
               />
@@ -602,6 +618,10 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
                 <span>Zoom automático</span>
               </div>
               <button
+                type="button"
+                role="switch"
+                aria-checked={useAutoZoom}
+                aria-label="Zoom automático"
                 className={`switch ${useAutoZoom ? 'on' : ''}`}
                 onClick={() => setUseAutoZoom((v) => !v)}
               />
@@ -618,6 +638,10 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
                 </div>
               </div>
               <button
+                type="button"
+                role="switch"
+                aria-checked={hideSystemCursor}
+                aria-label="Ocultar cursor nativo"
                 className={`switch ${hideSystemCursor ? 'on' : ''}`}
                 onClick={() => setHideSystemCursor((v) => !v)}
               />
@@ -652,46 +676,62 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
             </button>
           </div>
           <div className="card-body">
-            <div>
-              <div className="sources-section-title">Pantallas completas</div>
-              <div className="sources-grid">
-                {screenSources.map((src) => (
-                  <button
-                    key={src.id}
-                    className={`source-card ${selectedSourceId === src.id ? 'selected' : ''}`}
-                    onClick={() => setSelectedSourceId(src.id)}
-                  >
-                    <img src={src.thumbnail} alt={src.name} className="source-thumb" />
-                    <div className="source-meta">
-                      <span className="source-name">{src.name}</span>
-                      <span className="badge">
-                        {src.bounds.width}×{src.bounds.height}
-                      </span>
-                    </div>
-                  </button>
-                ))}
+            {loadingSources && sources.length === 0 ? (
+              <div className="empty-state-box" role="status" aria-live="polite">
+                Buscando pantallas y ventanas disponibles...
               </div>
-            </div>
-
-            {windowSources.length > 0 && (
-              <div>
-                <div className="sources-section-title">Ventanas de aplicaciones</div>
-                <div className="sources-grid">
-                  {windowSources.map((src) => (
-                    <button
-                      key={src.id}
-                      className={`source-card ${selectedSourceId === src.id ? 'selected' : ''}`}
-                      onClick={() => setSelectedSourceId(src.id)}
-                    >
-                      <img src={src.thumbnail} alt={src.name} className="source-thumb" />
-                      <div className="source-meta">
-                        <span className="source-name">{src.name}</span>
-                        <span className="badge">Ventana</span>
-                      </div>
-                    </button>
-                  ))}
+            ) : sources.length === 0 ? (
+              <div className="empty-state-box">
+                No se detectaron pantallas ni ventanas disponibles. Pulsa «Actualizar» para volver a buscar.
+              </div>
+            ) : (
+              <>
+                <div>
+                  <div className="sources-section-title">Pantallas completas</div>
+                  <div className="sources-grid">
+                    {screenSources.map((src) => (
+                      <button
+                        type="button"
+                        key={src.id}
+                        aria-pressed={selectedSourceId === src.id}
+                        className={`source-card ${selectedSourceId === src.id ? 'selected' : ''}`}
+                        onClick={() => setSelectedSourceId(src.id)}
+                      >
+                        <img src={src.thumbnail} alt={src.name} className="source-thumb" />
+                        <div className="source-meta">
+                          <span className="source-name">{src.name}</span>
+                          <span className="badge">
+                            {src.bounds.width}×{src.bounds.height}
+                          </span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+
+                {windowSources.length > 0 && (
+                  <div>
+                    <div className="sources-section-title">Ventanas de aplicaciones</div>
+                    <div className="sources-grid">
+                      {windowSources.map((src) => (
+                        <button
+                          type="button"
+                          key={src.id}
+                          aria-pressed={selectedSourceId === src.id}
+                          className={`source-card ${selectedSourceId === src.id ? 'selected' : ''}`}
+                          onClick={() => setSelectedSourceId(src.id)}
+                        >
+                          <img src={src.thumbnail} alt={src.name} className="source-thumb" />
+                          <div className="source-meta">
+                            <span className="source-name">{src.name}</span>
+                            <span className="badge">Ventana</span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>
@@ -707,26 +747,26 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
           <span className="badge">Atajo: Ctrl+Shift+R</span>
         </div>
 
-        <button className="btn-record" onClick={handleStartClick} disabled={!selectedSourceId}>
+        <button type="button" className="btn-record" onClick={handleStartClick} disabled={!selectedSourceId}>
           <CircleDot size={17} />
-          <span>Iniciar Grabación</span>
+          <span>Iniciar grabación</span>
         </button>
       </div>
 
       {countdown !== null && (
-        <div className="overlay-backdrop">
+        <div className="overlay-backdrop" role="status" aria-live="assertive" aria-label={`Iniciando grabación en ${countdown}`}>
           <div className="countdown-circle">{countdown}</div>
         </div>
       )}
 
       {isRecording && (
         <div className="overlay-backdrop">
-          <div className="recording-hud">
-            <div className="rec-indicator">
-              <span className="rec-pulse" />
-              {isPaused ? 'GRABACIÓN EN PAUSA' : 'GRABANDO PANTALLA'}
+          <div className="recording-hud" role="dialog" aria-modal="true" aria-label="Grabación en curso">
+            <div className="rec-indicator" aria-live="polite">
+              <span className={`rec-pulse ${isPaused ? 'paused' : ''}`} aria-hidden="true" />
+              {isPaused ? 'Grabación en pausa' : 'Grabando pantalla'}
             </div>
-            <div className="rec-timer">{formatClock(elapsedSec)}</div>
+            <div className="rec-timer" aria-live="off">{formatClock(elapsedSec)}</div>
             <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
               {useAutoZoom ? (
                 <>
@@ -737,17 +777,18 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onRecordingComplete 
               )}
             </div>
             <div style={{ display: 'flex', gap: 12, marginTop: 4 }}>
-              <button className="btn" onClick={togglePause}>
+              <button type="button" className="btn" onClick={togglePause}>
                 {isPaused ? <Play size={15} /> : <Pause size={15} />}
                 {isPaused ? 'Reanudar' : 'Pausar'}
               </button>
-              <button className="btn-record" style={{ padding: '9px 20px' }} onClick={stopRecording}>
+              <button type="button" className="btn-record" style={{ padding: '9px 20px' }} onClick={stopRecording}>
                 <Square size={14} fill="#fff" />
-                Detener y Editar
+                Detener y editar
               </button>
             </div>
-            <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
-              Atajos: Ctrl+Shift+R detener · Ctrl+Shift+P pausar
+            <div className="kbd-hint">
+              <span><kbd className="kbd-key">Ctrl+Shift+R</kbd> detener</span>
+              <span><kbd className="kbd-key">Ctrl+Shift+P</kbd> pausar</span>
             </div>
           </div>
         </div>

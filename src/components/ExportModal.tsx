@@ -1,5 +1,5 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { CheckCircle2, FolderOpen, HardDrive, Play, Sparkles, X, Zap } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { CheckCircle2, Download, FolderOpen, HardDrive, Play, X, Zap } from 'lucide-react';
 import { getOutputDimensions, renderFrame } from '../engine/compositor';
 import { CursorSample, RecordingData, StudioSettings, ZoomSegment } from '../types/studio';
 
@@ -92,6 +92,16 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
   const cancelledRef = useRef(false);
   const activeCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !exporting) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [exporting, onClose]);
 
   const baseHeight =
     resolution === 'original' ? Math.max(480, recording.height || 1080) : RESOLUTION_HEIGHTS[resolution];
@@ -458,15 +468,35 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   };
 
   return (
-    <div className="overlay-backdrop">
-      <div className="modal-card">
+    <div
+      className="overlay-backdrop"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget && !exporting) {
+          onClose();
+        }
+      }}
+    >
+      <div
+        className="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="export-modal-title"
+      >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Sparkles size={18} color="#8b5cf6" />
-            <h2 style={{ fontSize: 17, fontWeight: 700 }}>Exportar grabación</h2>
+            <Download size={18} color="#8b5cf6" aria-hidden="true" />
+            <h2 id="export-modal-title" style={{ fontSize: 17, fontWeight: 700 }}>
+              Exportar grabación
+            </h2>
           </div>
           {!exporting && (
-            <button className="icon-btn" onClick={onClose}>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Cerrar ventana de exportación"
+              title="Cerrar"
+              onClick={onClose}
+            >
               <X size={16} />
             </button>
           )}
@@ -567,35 +597,29 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                       {useFastGpuMode ? 'GPU Rápido' : 'Precisión 4K/GIF'}
                     </span>
                   </div>
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
-                    Duración: {outputDur.toFixed(1)}s · Velocidad {speed}x · {dims.width}×{dims.height}
+                  <div className="meta-inline-list">
+                    <span>Duración: {outputDur.toFixed(1)}s</span>
+                    <span>Velocidad: {speed}x</span>
+                    <span>{dims.width}×{dims.height}</span>
                   </div>
                 </div>
               </div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: '#22d3ee' }}>
+              <div style={{ fontSize: 18, fontWeight: 700, color: '#22d3ee', fontVariantNumeric: 'tabular-nums' }}>
                 ~{estimatedMB >= 100 ? estimatedMB.toFixed(0) : estimatedMB.toFixed(1)} MB
               </div>
             </div>
 
             {errorMsg && (
-              <div
-                style={{
-                  padding: 10,
-                  borderRadius: 10,
-                  background: 'rgba(239,68,68,0.16)',
-                  color: '#fecaca',
-                  fontSize: 12,
-                }}
-              >
-                {errorMsg}
+              <div className="status-banner" role="alert">
+                <span>{errorMsg}</span>
               </div>
             )}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 4 }}>
-              <button className="btn" onClick={onClose}>
+              <button type="button" className="btn" onClick={onClose}>
                 Cancelar
               </button>
-              <button className="btn-white-pill" onClick={handleStartExport}>
+              <button type="button" className="btn-white-pill" onClick={handleStartExport}>
                 <FolderOpen size={14} />
                 Elegir ubicación y exportar
               </button>
@@ -607,17 +631,27 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '8px 0' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
               <span>{useFastGpuMode ? 'Exportando con aceleración GPU...' : 'Renderizando fotogramas...'}</span>
-              <strong>{progress}%</strong>
+              <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{progress}%</strong>
             </div>
-            <div className="progress-bar-bg">
-              <div className="progress-bar-fill" style={{ width: `${progress}%` }} />
+            <div
+              className="progress-bar-bg"
+              role="progressbar"
+              aria-valuenow={progress}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Progreso de exportación"
+            >
+              <div
+                className="progress-bar-fill"
+                style={{ transform: `scaleX(${Math.max(0, Math.min(1, progress / 100))})` }}
+              />
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-secondary)' }}>
               <span>{frameStatus}</span>
               <span>{etaText}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}>
-              <button className="btn btn-danger" onClick={handleCancel}>
+              <button type="button" className="btn btn-danger" onClick={handleCancel}>
                 Cancelar exportación
               </button>
             </div>
@@ -626,19 +660,19 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
         {donePath && (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, padding: '10px 0' }}>
-            <CheckCircle2 size={44} color="#10b981" />
+            <CheckCircle2 size={44} color="#10b981" aria-hidden="true" />
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: 15, fontWeight: 600 }}>¡Grabación exportada con éxito!</div>
+              <div style={{ fontSize: 15, fontWeight: 600 }}>Grabación exportada correctamente</div>
               <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4, wordBreak: 'break-all' }}>
                 {donePath}
               </div>
             </div>
             <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
-              <button className="btn" onClick={() => window.screenStudio.showInFolder(donePath)}>
+              <button type="button" className="btn" onClick={() => window.screenStudio.showInFolder(donePath)}>
                 <FolderOpen size={15} />
                 Mostrar en carpeta
               </button>
-              <button className="btn-white-pill" onClick={() => window.screenStudio.openPath(donePath)}>
+              <button type="button" className="btn-white-pill" onClick={() => window.screenStudio.openPath(donePath)}>
                 <Play size={14} />
                 Abrir video
               </button>

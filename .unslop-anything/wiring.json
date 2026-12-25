@@ -1,0 +1,663 @@
+{
+  "version": 1,
+  "targets": [
+    "src",
+    "index.html"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "src/App.tsx",
+      "file": "src/App.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleNewRecording",
+      "line": 32,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setExportTrigger",
+      "line": 47,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onRecordingComplete setRecording",
+      "line": 59,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/EditorView.tsx",
+      "file": "src/components/EditorView.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setActiveTab",
+      "line": 462,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setActiveTab",
+      "line": 466,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setActiveTab",
+      "line": 470,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setActiveTab",
+      "line": 474,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setBgFilter",
+      "line": 497,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 511,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange handleCustomBgUpload",
+      "line": 519,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick regenerateAutoZoom",
+      "line": 526,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick addManualZoom",
+      "line": 530,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSelectedZoomId",
+      "line": 549,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 571,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 581,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 603,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 610,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 616,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 624,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 630,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 651,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange const",
+      "line": 663,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 678,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick seekTo",
+      "line": 686,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick togglePlayPause",
+      "line": 692,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick seekTo",
+      "line": 696,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange seekTo",
+      "line": 705,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange updateSetting",
+      "line": 733,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange updateSetting",
+      "line": 747,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange updateSetting",
+      "line": 762,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 770,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 782,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange updateSetting",
+      "line": 797,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange updateSetting",
+      "line": 812,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange updateSetting",
+      "line": 827,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick deleteSelectedZoom",
+      "line": 845,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange updateSelectedZoom",
+      "line": 861,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange updateSelectedZoom",
+      "line": 878,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange updateSelectedZoom",
+      "line": 886,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 900,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange updateSetting",
+      "line": 911,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange updateSetting",
+      "line": 939,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange updateSetting",
+      "line": 954,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 965,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 971,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 977,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 988,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange updateSetting",
+      "line": 1004,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 1022,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 1028,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange updateSetting",
+      "line": 1046,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 1054,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 1062,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 1083,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick addManualZoom",
+      "line": 1091,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick deleteSelectedZoom",
+      "line": 1097,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setTrimStart",
+      "line": 1115,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setTrimEnd",
+      "line": 1129,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setVideoLocked",
+      "line": 1145,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 1157,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setAudioLocked",
+      "line": 1162,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateSetting",
+      "line": 1172,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setZoomLocked",
+      "line": 1179,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseDown handleLanesMouseDown",
+      "line": 1189,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseDown e.stopPropagation",
+      "line": 1257,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseDown e.stopPropagation",
+      "line": 1275,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseDown e.stopPropagation",
+      "line": 1292,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setShowExport",
+      "line": 1328,
+      "file": "src/components/EditorView.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/ExportModal.tsx",
+      "file": "src/components/ExportModal.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 469,
+      "file": "src/components/ExportModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setResolution",
+      "line": 489,
+      "file": "src/components/ExportModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setFps",
+      "line": 504,
+      "file": "src/components/ExportModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setFormat",
+      "line": 516,
+      "file": "src/components/ExportModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setFormat",
+      "line": 519,
+      "file": "src/components/ExportModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setFormat",
+      "line": 522,
+      "file": "src/components/ExportModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setFormat",
+      "line": 525,
+      "file": "src/components/ExportModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setQuality",
+      "line": 536,
+      "file": "src/components/ExportModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setQuality",
+      "line": 539,
+      "file": "src/components/ExportModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setQuality",
+      "line": 542,
+      "file": "src/components/ExportModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setQuality",
+      "line": 545,
+      "file": "src/components/ExportModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 595,
+      "file": "src/components/ExportModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleStartExport",
+      "line": 598,
+      "file": "src/components/ExportModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleCancel",
+      "line": 620,
+      "file": "src/components/ExportModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick window.screenStudio.showInFolder",
+      "line": 637,
+      "file": "src/components/ExportModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick window.screenStudio.openPath",
+      "line": 641,
+      "file": "src/components/ExportModal.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/RecorderView.tsx",
+      "file": "src/components/RecorderView.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setUseWebcam",
+      "line": 562,
+      "file": "src/components/RecorderView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setUseMic",
+      "line": 573,
+      "file": "src/components/RecorderView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setUseSystemAudio",
+      "line": 584,
+      "file": "src/components/RecorderView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setUseCountdown",
+      "line": 595,
+      "file": "src/components/RecorderView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setUseAutoZoom",
+      "line": 606,
+      "file": "src/components/RecorderView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setHideSystemCursor",
+      "line": 622,
+      "file": "src/components/RecorderView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick loadSources",
+      "line": 649,
+      "file": "src/components/RecorderView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSelectedSourceId",
+      "line": 662,
+      "file": "src/components/RecorderView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSelectedSourceId",
+      "line": 684,
+      "file": "src/components/RecorderView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleStartClick",
+      "line": 710,
+      "file": "src/components/RecorderView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick togglePause",
+      "line": 740,
+      "file": "src/components/RecorderView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick stopRecording",
+      "line": 744,
+      "file": "src/components/RecorderView.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/engine/autoZoom.ts",
+      "file": "src/engine/autoZoom.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/engine/backgrounds.ts",
+      "file": "src/engine/backgrounds.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/engine/compositor.ts",
+      "file": "src/engine/compositor.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/engine/cursorSmoothing.ts",
+      "file": "src/engine/cursorSmoothing.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/main.tsx",
+      "file": "src/main.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/styles/app.css",
+      "file": "src/styles/app.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/types/studio.ts",
+      "file": "src/types/studio.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "index.html",
+      "file": "index.html",
+      "line": 1
+    },
+    {
+      "kind": "id",
+      "value": "root",
+      "line": 9,
+      "file": "index.html"
+    }
+  ]
+}
